@@ -522,9 +522,17 @@ jobs:
           curl -fsSL -o gvm_patch_cliente.py "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/gvm/patch_cliente.py"
           python gvm_patch_cliente.py .
           rm -f gvm_patch_cliente.py
+          # SynkroRemote (27/11/2026): segunda marca no mesmo servidor, com tela Sobre, cores e links próprios
+          PASTA_LOGO=gvm
+          if [ "${{ env.appname }}" = "SynkroRemote" ]; then
+            PASTA_LOGO=brand-synkro
+            curl -fsSL -o synkro_patch.py "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/gvm/patch_synkro.py"
+            python synkro_patch.py . flutter
+            rm -f synkro_patch.py
+          fi
           # logo da tela principal: fundo transparente; o app escolhe logo_light (tema claro, letra preta)
           # ou logo_dark (tema escuro, letra clara). Precisam estar em flutter/assets ANTES do flutter build.
-          for f in logo_light logo_dark; do curl -fsSL -o flutter/assets/$f.png "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/gvm/$f.png"; done
+          for f in logo_light logo_dark; do curl -fsSL -o flutter/assets/$f.png "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/$PASTA_LOGO/$f.png"; done
           ls -l flutter/assets/logo_*.png
 
       # - name: run as admin
@@ -685,7 +693,14 @@ jobs:
         shell: bash
         run: |
           curl -fsSL -o ./rustdesk/gvm-inventario.ps1 "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/gvm/gvm-inventario.ps1"
-          head -c 120 ./rustdesk/gvm-inventario.ps1; echo; ls -l ./rustdesk/gvm-inventario.ps1
+          ARQ=./rustdesk/gvm-inventario.ps1
+          if [ "${{ env.appname }}" = "SynkroRemote" ]; then
+            sed -e 's/GVM Suporte/SynkroRemote/g' -e 's/GVM_Suporte/SynkroRemote/g' -e 's/gvm-inventario\.ps1/inventario.ps1/g' $ARQ > ./rustdesk/inventario.ps1
+            rm -f $ARQ
+            ARQ=./rustdesk/inventario.ps1
+            if grep -qE 'GVM[ _]Suporte' $ARQ; then echo "::error::inventario ainda com a marca GVM"; exit 1; fi
+          fi
+          head -c 120 $ARQ; echo; ls -l $ARQ
 
       - name: Build self-extracted executable
         shell: bash

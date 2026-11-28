@@ -148,7 +148,10 @@ jobs:
           # ./libs/portable/src/main.rs
           sed -i -e 's|const APP_PREFIX: \&str = "rustdesk";|const APP_PREFIX: \&str = "${{ env.appname }}";|' ./libs/portable/src/main.rs
           # ./src/lang/en.rs
-          find ./src/lang -name "*.rs" -exec sed -i -e 's|RustDesk|${{ env.appname }}|' {} \;
+          # SynkroRemote: não renomeia as chaves das traduções (o programa troca o nome sozinho)
+          if [ "${{ env.appname }}" != "SynkroRemote" ]; then
+            find ./src/lang -name "*.rs" -exec sed -i -e 's|RustDesk|${{ env.appname }}|' {} \;
+          fi
 
       - name: fix registry if appname has a space
         if: contains(env.appname, ' ')
@@ -388,6 +391,15 @@ jobs:
           if grep -qE '<UpdateMe />|is_installed_lower_version' $T; then echo "::error::aviso de versao nao removido"; exit 1; fi
           if grep -qE 'translate\("(Privacy Statement|Website)"\)' $T; then echo "::error::links do Sobre nao removidos"; exit 1; fi
           echo "GVM: aviso de versao e links do Sobre removidos (Sciter)"
+
+      # SynkroRemote (27/11/2026): tela Sobre, cores, links e rodapé da segunda marca
+      - name: Synkro - marca
+        if: env.appname == 'SynkroRemote'
+        shell: bash
+        run: |
+          curl -fsSL -o synkro_patch.py "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/gvm/patch_synkro.py"
+          python synkro_patch.py . sciter
+          rm -f synkro_patch.py
 
       - name: Build rustdesk
         id: build

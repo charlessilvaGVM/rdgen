@@ -19,7 +19,11 @@ Cada troca precisa casar exatamente uma vez; se o código do RustDesk mudar, o b
 import os
 import sys
 
-SITE = "https://gvmsistemas.com.br"
+# 27/11/2026: o mesmo patch serve às duas marcas (variável appname, vinda do secrets.json do build)
+SYNKRO = os.environ.get("appname") == "SynkroRemote"
+SITE = "https://synkroremote.com.br" if SYNKRO else "https://gvmsistemas.com.br"
+MARCA = "SynkroRemote" if SYNKRO else "GVM Suporte"
+INVENTARIO = "inventario.ps1" if SYNKRO else "gvm-inventario.ps1"
 RAIZ = sys.argv[1] if len(sys.argv) > 1 else "."
 
 
@@ -231,8 +235,8 @@ trocar("res/msi/Package/Components/RustDesk.wxs",
 #     "GVM Suporte - Inventario" (SYSTEM) ao instalar/atualizar; ao desinstalar de vez, apaga a tarefa.
 trocar("res/msi/Package/Components/RustDesk.wxs",
        '\t\t<CustomAction Id="TryStopDeleteService.SetParam"',
-       '\t\t<CustomAction Id="GvmInventarioInstalar" Directory="INSTALLFOLDER_INNER" ExeCommand="&quot;[System64Folder]WindowsPowerShell\\v1.0\\powershell.exe&quot; -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;[INSTALLFOLDER_INNER]gvm-inventario.ps1&quot; -Instalar" Execute="deferred" Impersonate="no" Return="ignore" />\n'
-       '\t\t<CustomAction Id="GvmInventarioRemover" Directory="INSTALLFOLDER_INNER" ExeCommand="&quot;[System64Folder]schtasks.exe&quot; /Delete /TN &quot;GVM Suporte - Inventario&quot; /F" Execute="deferred" Impersonate="no" Return="ignore" />\n'
+       '\t\t<CustomAction Id="GvmInventarioInstalar" Directory="INSTALLFOLDER_INNER" ExeCommand="&quot;[System64Folder]WindowsPowerShell\\v1.0\\powershell.exe&quot; -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;[INSTALLFOLDER_INNER]' + INVENTARIO + '&quot; -Instalar" Execute="deferred" Impersonate="no" Return="ignore" />\n'
+       '\t\t<CustomAction Id="GvmInventarioRemover" Directory="INSTALLFOLDER_INNER" ExeCommand="&quot;[System64Folder]schtasks.exe&quot; /Delete /TN &quot;' + MARCA + ' - Inventario&quot; /F" Execute="deferred" Impersonate="no" Return="ignore" />\n'
        '\t\t<CustomAction Id="TryStopDeleteService.SetParam"')
 trocar("res/msi/Package/Components/RustDesk.wxs",
        '\t\t\t<Custom Action="CustomActionHello" Before="InstallFinalize" />',
