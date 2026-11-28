@@ -15,7 +15,8 @@ sys.stdout.reconfigure(errors="replace")  # o runner Windows pode ter console se
 RAIZ = sys.argv[1]
 MODO = sys.argv[2]
 SITE = "https://synkroremote.com.br"
-FONTE = "https://github.com/charlessilvaGVM/rdgen"
+# 28/11/2026 (pedido do usuário): sem o endereço do repositório; o código-fonte é oferecido a quem pedir
+FONTE = "Código-fonte disponível mediante solicitação pelo site synkroremote.com.br."
 AGPL = "https://www.gnu.org/licenses/agpl-3.0.html"
 
 PARAGRAFOS = [
@@ -115,7 +116,7 @@ def flutter():
           width: 480,
           child: SelectionArea(
               child: Text(
-                  '@AVISO@\\n\\nCódigo-fonte: @FONTE@\\n\\nTexto da licença: @AGPL@')),
+                  '@AVISO@\\n\\n@FONTE@\\n\\nTexto da licença: @AGPL@')),
         ),
         actions: [
           TextButton(
@@ -208,7 +209,8 @@ def sciter():
             <p>{entidades(DIREITOS)}</p> \\
             <div .link .custom-event url='{SITE}'>synkroremote.com.br</div> \\
             <p style='font-size: 0.8em'>{aviso}</p> \\
-            <div .link .custom-event url='{FONTE}' style='font-size: 0.8em'>C&#243;digo-fonte e licen&#231;a AGPL-3.0</div> \\
+            <p style='font-size: 0.8em'>{entidades(FONTE)}</p> \\
+            <div .link .custom-event url='{AGPL}' style='font-size: 0.8em'>Texto da licen&#231;a AGPL-3.0</div> \\
         </div>", "", function(el) {{
             if (el && el.attributes) {{
                 handler.open_url(el.attributes['url']);
