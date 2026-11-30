@@ -19,11 +19,12 @@ Cada troca precisa casar exatamente uma vez; se o código do RustDesk mudar, o b
 import os
 import sys
 
-# 27/11/2026: o mesmo patch serve às duas marcas (variável appname, vinda do secrets.json do build)
-SYNKRO = os.environ.get("appname") == "SynkroRemote"
-SITE = "https://synkroremote.com.br" if SYNKRO else "https://gvmsistemas.com.br"
-MARCA = "SynkroRemote" if SYNKRO else "GVM Suporte"
-INVENTARIO = "inventario.ps1" if SYNKRO else "gvm-inventario.ps1"
+# 27/11/2026: o mesmo patch serve a todas as marcas (variável appname, vinda do secrets.json do build)
+OUTRAS = {"SynkroRemote": "https://synkroremote.com.br", "PoperDesk": "https://poperdesk.com.br"}
+APP = os.environ.get("appname")
+SITE = OUTRAS.get(APP, "https://gvmsistemas.com.br")
+MARCA = APP if APP in OUTRAS else "GVM Suporte"
+INVENTARIO = "inventario.ps1" if APP in OUTRAS else "gvm-inventario.ps1"
 RAIZ = sys.argv[1] if len(sys.argv) > 1 else "."
 
 
