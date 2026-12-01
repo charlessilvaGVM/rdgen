@@ -18,6 +18,7 @@ sys.stdout.reconfigure(errors="replace")  # o runner Windows pode ter console se
 MARCAS = {
     "SynkroRemote": {
         "dominio": "synkroremote.com.br",
+        "autor": "SynkroRemote",  # rodapé "Desenvolvido por ..."
         "subtitulo": "Remote Access & Support",
         "lema_cor": "#38BDF8",
         "cores_flutter": [("0xFF0071FF", "0xFF2563EB", 1), ("0x770071FF", "0x772563EB", 1),
@@ -26,7 +27,8 @@ MARCAS = {
         "telas_sciter": "src/ui/*.css",
     },
     "PoperDesk": {
-        "dominio": "poperdesk.com.br",
+        "dominio": "poper.com.br",
+        "autor": "Poper",  # 01/12/2026: "Desenvolvido por Poper"
         "subtitulo": "Acesso Remoto & Suporte",
         "lema_cor": "#FF4D84",
         # além do azul principal, os outros azuis do programa (barra de título, ID, bordas, degradê)
@@ -124,6 +126,9 @@ URL_ORIGEM = r"""(['"])https?://(?:(?:[\w-]+\.)*rustdesk\.com|github\.com/rustde
 def textos():
     """Traduções: links de ajuda e os textos que o programa não troca sozinho pelo nome do app."""
     lang = arquivos("src/lang/*.rs")
+    # rodapé "Desenvolvido por ..." (no 64 bits o workflow já trocou o nome de origem pelo nome do programa)
+    substituir(lang, r'(\("powered_by_me", "[^"]*?)(?:RustDesk|' + NOME + ")",
+               lambda m: m.group(1) + CFG["autor"], 1, "rodapé Desenvolvido por")
     substituir(lang, r'"https://rustdesk\.com[^"]*"', f'"{SITE}"', 1, "links nas traduções")
     substituir(lang, r'(\("upgrade_rustdesk_server_pro_to_\{\}_tip", ")([^"]*)',
                lambda m: m.group(1) + m.group(2).replace("RustDesk", NOME), 1, "aviso do servidor")
@@ -164,11 +169,9 @@ def flutter():
   Widget build(BuildContext context) {
     return futureBuilder(future: () async {
       final version = await bind.mainGetVersion();
-      final fingerprint = await bind.mainGetFingerprint();
-      return {'version': version, 'fingerprint': fingerprint};
+      return {'version': version};
     }(), hasData: (data) {
       final version = data['version'].toString();
-      final fingerprint = data['fingerprint'].toString();
       const linkStyle = TextStyle(decoration: TextDecoration.underline);
       final escuro = Theme.of(context).brightness == Brightness.dark;
       final scrollController = ScrollController();
@@ -192,7 +195,6 @@ def flutter():
                       fontStyle: FontStyle.italic,
                       fontSize: 16)),
               paragrafo('${translate('Version')} $version'),
-              paragrafo('${translate('Fingerprint')}: $fingerprint'),
               paragrafo('@DIREITOS@'),
               InkWell(
                   onTap: () {
@@ -240,7 +242,6 @@ def sciter():
             {corpo} \\
             <p style='color: {CFG['lema_cor'].lower()}; font-style: italic'>{entidades(LEMA)}</p> \\
             <p>Vers&#227;o " + handler.get_version() + "</p> \\
-            <p>Fingerprint: " + handler.get_fingerprint() + "</p> \\
             <p>{entidades(DIREITOS)}</p> \\
             <div .link .custom-event url='{SITE}'>{DOMINIO}</div> \\
             <p style='font-size: 0.8em'>{aviso}</p> \\
@@ -259,9 +260,6 @@ def sciter():
     trocar_trecho("src/ui/index.tis", "    function showAbout() {", "event click $(menu#config-options>li)", sobre)
     for antigo, novo, minimo in CFG["cores_sciter"]:
         substituir(arquivos(CFG["telas_sciter"]), "(?i)" + antigo, novo, minimo, f"cor {novo}")
-    # rodapé "Desenvolvido por ..." (no 64 bits o workflow já faz)
-    substituir(arquivos("src/lang/*.rs"), r'(\("powered_by_me", "[^"]*)RustDesk', lambda m: m.group(1) + NOME, 1,
-               "rodapé Desenvolvido por")
     textos()
 
 

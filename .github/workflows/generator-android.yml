@@ -428,6 +428,9 @@ jobs:
           sed -i -e 's|applicationId "com.carriez.flutter_hbb"|applicationId "br.com.gvmsistemas.suporte"|' $G
           sed -i -e "s|'https://rustdesk.com/'|'https://gvmsistemas.com.br/'|g" -e "s|Text('rustdesk.com'|Text('gvmsistemas.com.br'|g" $S
           perl -0pi -e "s/\s*SettingsTile\(\s*title: Text\(translate\(\"Privacy Statement\"\)\),\s*onPressed: \(context\) =>\s*launchUrlString\('[^']*'\),\s*leading: Icon\(Icons\.privacy_tip\),\s*\)//" $S
+          # 01/12/2026: sem a impressão digital nas configurações
+          perl -0pi -e "s/\s*if \(isAndroid\)\s*SettingsTile\(\s*onPressed: \(context\) => onCopyFingerprint\(_fingerprint\),.*?leading: Icon\(Icons\.fingerprint\)\),//s" $S
+          if grep -q 'Icons.fingerprint' $S; then echo "::error::impressao digital nao removida"; exit 1; fi
           grep -q 'applicationId "br.com.gvmsistemas.suporte"' $G || { echo "::error::applicationId nao trocado"; exit 1; }
           if grep -q "rustdesk.com" $S; then echo "::error::links rustdesk.com no Sobre"; grep -n "rustdesk.com" $S; exit 1; fi
           echo "GVM: applicationId e Sobre ajustados"

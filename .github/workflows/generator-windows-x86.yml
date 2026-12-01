@@ -388,6 +388,9 @@ jobs:
           T=./src/ui/index.tis
           sed -i -e 's|<UpdateMe />|""|' -e 's|handler.is_installed_lower_version()|false|' $T
           sed -i -e '/<div \.link \.custom-event url=.*translate("Privacy Statement")/d' -e '/<div \.link \.custom-event url=.*translate("Website")/d' $T
+          # 01/12/2026: Sobre sem a impressão digital
+          sed -i -e '/<div>Fingerprint: " + handler\.get_fingerprint()/d' $T
+          if grep -q 'handler.get_fingerprint' $T; then echo "::error::impressao digital nao removida do Sobre"; exit 1; fi
           if grep -qE '<UpdateMe />|is_installed_lower_version' $T; then echo "::error::aviso de versao nao removido"; exit 1; fi
           if grep -qE 'translate\("(Privacy Statement|Website)"\)' $T; then echo "::error::links do Sobre nao removidos"; exit 1; fi
           echo "GVM: aviso de versao e links do Sobre removidos (Sciter)"

@@ -20,7 +20,7 @@ import os
 import sys
 
 # 27/11/2026: o mesmo patch serve a todas as marcas (variável appname, vinda do secrets.json do build)
-OUTRAS = {"SynkroRemote": "https://synkroremote.com.br", "PoperDesk": "https://poperdesk.com.br"}
+OUTRAS = {"SynkroRemote": "https://synkroremote.com.br", "PoperDesk": "https://poper.com.br"}
 APP = os.environ.get("appname")
 SITE = OUTRAS.get(APP, "https://gvmsistemas.com.br")
 MARCA = APP if APP in OUTRAS else "GVM Suporte"
@@ -205,6 +205,14 @@ trocar("res/msi/Package/Components/RustDesk.wxs",
 trocar("res/msi/Package/Components/RustDesk.wxs",
        'Condition="STARTUPSHORTCUTS = 1 AND (NOT CC_CONNECTION_TYPE=&quot;outgoing&quot;)"',
        'Condition="NOT CC_CONNECTION_TYPE=&quot;outgoing&quot;"')
+
+# 12. (01/12/2026, pedido do usuário) Sobre sem a impressão digital, em todas as marcas
+#     (continua disponível na sessão: ícone de conexão e "Copiar impressão digital" na aba)
+trocar("flutter/lib/desktop/pages/desktop_setting_page.dart",
+       "              if (!isWeb)\n                SelectionArea(\n"
+       "                    child: Text('${translate('Fingerprint')}: $fingerprint')\n"
+       "                        .marginSymmetric(vertical: 4.0)),\n",
+       "")
 
 # 8. esconder "Parar serviço" (equivale ao hide-stop-service=Y da configuração)
 trocar("flutter/lib/desktop/pages/desktop_setting_page.dart",
